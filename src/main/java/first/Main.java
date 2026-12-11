@@ -1,9 +1,11 @@
-// Copyright (c) FIRST and other WPILib contributors.
-// Open Source Software; you can modify and/or share it under the terms of
-// the WPILib BSD license file in the root directory of this project.
-
+/*
+ * Copyright 2026 FRCSoftware
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
 package first;
 
+import first.robot.Robot;
 import org.wpilib.framework.RobotBase;
 
 /**
@@ -20,6 +22,6 @@ public final class Main {
    * <p>If you change your main robot class, change the parameter type.
    */
   public static void main(String... args) {
-    RobotBase.startRobot(first.robot.Robot.class);
+    RobotBase.startRobot(Robot::new);
   }
 }
