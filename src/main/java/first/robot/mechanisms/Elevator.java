@@ -5,37 +5,19 @@
  */
 package first.robot.mechanisms;
 
-import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.CANBus;
-import com.ctre.phoenix6.StatusSignal;
-import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
-import com.ctre.phoenix6.configs.TalonFXConfiguration;
-import com.ctre.phoenix6.controls.Follower;
-import com.ctre.phoenix6.controls.PositionVoltage;
-import com.ctre.phoenix6.controls.VoltageOut;
-import com.ctre.phoenix6.hardware.TalonFX;
-import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
-import com.ctre.phoenix6.signals.NeutralModeValue;
-import first.robot.Robot;
-import first.robot.simulation.ElevatorSim;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.hardware.bus.CANPort;
-import org.wpilib.math.util.MathUtil;
-import org.wpilib.telemetry.Telemetry;
-import org.wpilib.telemetry.TelemetryTable;
-import org.wpilib.units.measure.Angle;
-import org.wpilib.units.measure.AngularVelocity;
-import org.wpilib.units.measure.Current;
 import org.wpilib.units.measure.Distance;
 import org.wpilib.units.measure.LinearVelocity;
 import org.wpilib.units.measure.Voltage;
 
 import java.util.function.Supplier;
 
-import static org.wpilib.units.Units.*;
+import static org.wpilib.units.Units.Meters;
 
 public class Elevator implements Mechanism {
 
@@ -63,164 +45,62 @@ public class Elevator implements Mechanism {
     static final Distance POSITION_TOLERANCE = Meters.of(0.5);
   }
 
-  private final TalonFX leader = new TalonFX(Constants.LEADER_ID, Constants.BUS);
-  private final TalonFX follower = new TalonFX(Constants.FOLLOWER_ID, Constants.BUS);
-
-  private final ElevatorSim sim = new ElevatorSim(leader, follower);
-
-  private final VoltageOut voltageRequest = new VoltageOut(0);
-  private final PositionVoltage positionRequest = new PositionVoltage(0);
-
-  private final StatusSignal<Voltage> appliedVoltageSignal = leader.getMotorVoltage();
-  private final StatusSignal<Angle> positionSignal = leader.getPosition();
-  private final StatusSignal<AngularVelocity> velocitySignal = leader.getVelocity();
-  private final StatusSignal<Current> leaderStatorCurrentSignal = leader.getStatorCurrent();
-  private final StatusSignal<Current> followerStatorCurrentSignal = follower.getStatorCurrent();
-  private final StatusSignal<Current> leaderSupplyCurrentSignal = leader.getSupplyCurrent();
-  private final StatusSignal<Current> followerSupplyCurrentSignal = follower.getSupplyCurrent();
-
-  private final TelemetryTable table = Telemetry.getTable("Elevator");
-
   public Elevator() {
-    TalonFXConfiguration leaderConfiguration = new TalonFXConfiguration();
-    leaderConfiguration
-        .MotorOutput
-        .withNeutralMode(NeutralModeValue.Brake)
-        .withInverted(Constants.LEADER_INVERSION);
-    leaderConfiguration.Feedback.withSensorToMechanismRatio(Constants.GEAR_RATIO);
-    leaderConfiguration
-        .Slot0
-        .withKS(Constants.kS)
-        .withKG(Constants.kG)
-        .withKV(Constants.kV)
-        .withKA(Constants.kA)
-        .withKP(Constants.kP)
-        .withKI(Constants.kI)
-        .withKD(Constants.kD)
-        .withGravityType(GravityTypeValue.Elevator_Static);
-
-    CurrentLimitsConfigs currentLimitsConfigs = new CurrentLimitsConfigs();
-    currentLimitsConfigs
-        .withStatorCurrentLimit(60)
-        .withStatorCurrentLimitEnable(true)
-        .withSupplyCurrentLimit(60)
-        .withSupplyCurrentLimitEnable(true);
-
-    leaderConfiguration.withCurrentLimits(currentLimitsConfigs);
-
-    leader.getConfigurator().apply(leaderConfiguration);
-
-    follower.getConfigurator().apply(currentLimitsConfigs);
-
-    follower.setControl(new Follower(leader.getDeviceID(), Constants.FOLLOWER_ALIGNMENT));
+    // TODO: Configure the leader and follower motors.
   }
 
   public void periodic() {
-    if (Robot.isSimulation()) {
-      sim.periodic();
-    }
-
-    BaseStatusSignal.refreshAll(
-        appliedVoltageSignal,
-        positionSignal,
-        velocitySignal,
-        leaderStatorCurrentSignal,
-        followerStatorCurrentSignal,
-        leaderSupplyCurrentSignal,
-        followerSupplyCurrentSignal);
-
-    table.log("Applied Voltage", getAppliedVoltage());
-    table.log("Position", getPosition());
-    table.log("Velocity", getVelocity());
-    table.log("At Setpoint", isAtSetpoint());
-    table.log("Setpoint", getSetpoint());
-    table.log("Active Commands", getRunningCommands().toString());
+    // TODO: Update the simulation, signals, and telemetry.
   }
 
-  /**
-   * @param voltage the voltage to apply to the motors
-   */
   public Command setVoltage(Voltage voltage) {
-    return run(coroutine -> {
-          leader.setControl(voltageRequest.withOutput(voltage));
-          coroutine.park();
-        })
-        .named("Set Voltage: " + voltage.in(Volts) + "V");
+    // TODO: Return a command that applies the voltage.
+    return null;
   }
 
-  /**
-   * @param position the position for the elevator to target, in meters
-   */
   public Command setPosition(Distance position) {
-    return run(coroutine -> {
-          leader.setControl(
-              positionRequest.withPosition(position.div(Constants.PULLEY_CIRCUMFERENCE).in(Value)));
-          coroutine.park();
-        })
-        .named("Set Position: " + position.in(Meters) + "m");
+    // TODO: Return a command that moves to the position.
+    return null;
   }
 
-  /**
-   * @param position a supplier for the position to target, read when the command runs
-   */
   public Command setPosition(Supplier<Distance> position) {
-    return run(coroutine -> {
-          leader.setControl(
-              positionRequest.withPosition(
-                  position.get().div(Constants.PULLEY_CIRCUMFERENCE).in(Value)));
-          coroutine.park();
-        })
-        .named("Set Position (Tunable)");
+    // TODO: Return a command that tracks the supplied position.
+    return null;
   }
 
   public Command setPosition(Positions position) {
-    return setPosition(position.position);
+    // TODO: Return a command that moves to the preset position.
+    return null;
   }
 
-  /**
-   * @return the position of the elevator, in meters
-   */
   public Distance getPosition() {
-    return positionSignal.getValue().per(Rotations).times(Constants.PULLEY_CIRCUMFERENCE);
+    // TODO: Return the elevator position.
+    return null;
   }
 
-  /**
-   * @return the velocity of the elevator, in meters per second
-   */
   public LinearVelocity getVelocity() {
-    return MetersPerSecond.of(
-        velocitySignal.getValue().in(RotationsPerSecond)
-            * Constants.PULLEY_CIRCUMFERENCE.in(Meters));
+    // TODO: Return the elevator velocity.
+    return null;
   }
 
-  /**
-   * @return the current voltage being applied to the elevator motors
-   */
   public Voltage getAppliedVoltage() {
-    return appliedVoltageSignal.getValue();
+    // TODO: Return the applied motor voltage.
+    return null;
   }
 
   public Distance getSetpoint() {
-    return positionRequest
-        .getPositionMeasure()
-        .per(Rotations)
-        .times(Constants.PULLEY_CIRCUMFERENCE);
+    // TODO: Return the current setpoint.
+    return null;
   }
 
-  /**
-   * @param position the position to compare against, in meters
-   * @return whether the elevator is at that position
-   */
   public boolean isAtPosition(Distance position) {
-    return MathUtil.isNear(
-        getPosition().in(Meters), position.in(Meters), Constants.POSITION_TOLERANCE.in(Meters));
+    // TODO: Return whether the elevator is at the position.
+    return false;
   }
 
-  /**
-   * @return whether the elevator is at its current setpoint
-   */
   public boolean isAtSetpoint() {
-    return isAtPosition(getPosition());
+    // TODO: Return whether the elevator is at its setpoint.
+    return false;
   }
 
   public enum Positions {

@@ -6,9 +6,6 @@
 package first.robot.opmode;
 
 import first.robot.Robot;
-import first.robot.mechanisms.Elevator;
-import first.robot.mechanisms.Indexer;
-import org.wpilib.command3.button.CommandXboxController;
 import org.wpilib.opmode.PeriodicOpMode;
 import org.wpilib.opmode.Teleop;
 
@@ -16,16 +13,14 @@ import org.wpilib.opmode.Teleop;
 public class TeleopMode extends PeriodicOpMode {
 
   public TeleopMode(Robot robot) {
-    CommandXboxController controller = new CommandXboxController(0);
+    // Create a CommandXboxController on port 0.
+    // Then, set robot.drive.getDriveCommand(controller) as the default command for the drivetrain,
+    // and set robot.indexer.setVoltage(Indexer.Voltages.OFF) as the default command for the
+    // indexer.
 
-    robot.drive.setDefaultCommand(robot.drive.getDriveCommand(controller));
-    robot.indexer.setDefaultCommand(robot.indexer.setVoltage(Indexer.Voltages.OFF));
+    // Then, configure the elevator presets. Make the A button move the elevator to L2,
+    // B to L3, Y to L4, and X to stow.
 
-    controller.a().onTrue(robot.elevator.setPosition(Elevator.Positions.L2));
-    controller.b().onTrue(robot.elevator.setPosition(Elevator.Positions.L3));
-    controller.y().onTrue(robot.elevator.setPosition(Elevator.Positions.L4));
-    controller.x().onTrue(robot.elevator.setPosition(Elevator.Positions.STOW));
-
-    controller.leftTrigger().onTrue(robot.indexer.setVoltage(Indexer.Voltages.INTAKE));
+    // Finally, make the left trigger run the intake.
   }
 }

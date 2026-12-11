@@ -5,23 +5,10 @@
  */
 package first.robot.mechanisms;
 
-import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.CANBus;
-import com.ctre.phoenix6.StatusSignal;
-import com.ctre.phoenix6.controls.VoltageOut;
-import com.ctre.phoenix6.hardware.TalonFX;
-import com.ctre.phoenix6.sim.TalonFXSimState;
-import first.robot.Robot;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.hardware.bus.CANPort;
-import org.wpilib.math.system.DCMotor;
-import org.wpilib.math.system.Models;
-import org.wpilib.math.util.Units;
-import org.wpilib.simulation.FlywheelSim;
-import org.wpilib.telemetry.Telemetry;
-import org.wpilib.telemetry.TelemetryTable;
-import org.wpilib.units.measure.Current;
 import org.wpilib.units.measure.Voltage;
 
 import static org.wpilib.units.Units.Volts;
@@ -36,72 +23,31 @@ public class Indexer implements Mechanism {
     static final double MOMENT_OF_INERTIA = 0.00001;
   }
 
-  private final TalonFX motor = new TalonFX(Constants.MOTOR_ID, Constants.BUS);
-
-  private final TalonFXSimState simState = motor.getSimState();
-
-  private final FlywheelSim sim =
-      new FlywheelSim(
-          Models.flywheelFromPhysicalConstants(
-              DCMotor.getKrakenX44(2), Constants.MOMENT_OF_INERTIA, Constants.GEAR_RATIO),
-          DCMotor.getKrakenX44(1));
-
-  private final VoltageOut voltageRequest = new VoltageOut(0);
-
-  private final StatusSignal<Voltage> appliedVoltageSignal = motor.getMotorVoltage();
-  private final StatusSignal<Current> statorCurrentSignal = motor.getStatorCurrent();
-  private final StatusSignal<Current> supplyCurrentSignal = motor.getSupplyCurrent();
-
-  private final TelemetryTable table = Telemetry.getTable("Indexer");
-
   public Indexer() {
-    simState.setMotorType(TalonFXSimState.MotorType.KrakenX44);
+    // TODO: Configure the motor, including simulation.
   }
 
   public void periodic() {
-    // Update simulation
-    if (Robot.isSimulation()) {
-      simPeriodic();
-    }
-
-    BaseStatusSignal.refreshAll(appliedVoltageSignal, statorCurrentSignal, supplyCurrentSignal);
-
-    table.log("Applied Voltage", getAppliedVoltage());
-    table.log("Stator Current", statorCurrentSignal.getValue());
-    table.log("Supply Current", supplyCurrentSignal.getValue());
-    table.log("Active Commands", getRunningCommands().toString());
+    // TODO: Update the simulation, refresh signals, and log telemetry.
   }
 
   public void simPeriodic() {
-    sim.setInputVoltage(simState.getMotorVoltage());
-    sim.update(0.02);
-
-    simState.setRotorVelocity(
-        Units.radiansToRotations(sim.getAngularVelocity()) * Constants.GEAR_RATIO);
+    // TODO: Advance the flywheel simulation.
   }
 
-  /**
-   * @param voltage the voltage to apply to the motor
-   * @return a command
-   */
   public Command setVoltage(Voltage voltage) {
-    return run((coroutine) -> {
-          motor.setControl(voltageRequest.withOutput(voltage));
-          coroutine.park();
-        })
-        .named("Set Voltage: " + voltage.in(Volts) + "V");
+    // TODO: Return a command that applies the voltage.
+    return null;
   }
 
-  /**
-   * @param voltage the voltage to apply to the motor
-   * @return a command
-   */
   public Command setVoltage(Voltages voltage) {
-    return setVoltage(voltage.voltage);
+    // TODO: Return a command that applies the preset voltage.
+    return null;
   }
 
   public Voltage getAppliedVoltage() {
-    return appliedVoltageSignal.getValue();
+    // TODO: Return the applied motor voltage.
+    return null;
   }
 
   public enum Voltages {
